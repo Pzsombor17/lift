@@ -31,8 +31,7 @@ namespace lift.ViewModels
             }
             if (CurrentFloor < 5)
             {
-                CurrentFloor++;
-                Message = "";
+                TravelTo(CurrentFloor + 1);
             }
             else
             {
@@ -49,8 +48,7 @@ namespace lift.ViewModels
             {
                 if (CurrentFloor > 0)
                 {
-                    CurrentFloor--;
-                    Message = "";
+                    TravelTo(CurrentFloor - 1);
                 }
                 else
                 {
@@ -130,6 +128,7 @@ namespace lift.ViewModels
             CloseDoorCommand = new RelayCommand(CloseDoor);
             PassengerInCommand = new RelayCommand(PassengerIn);
             PassengerOutCommand = new RelayCommand(PassengerOut);
+            ResetServiceCommand = new RelayCommand(ResetService);
         }
         private bool IsReadyToMove()
         {   if (IsServiceMode)
@@ -250,7 +249,51 @@ namespace lift.ViewModels
                 }
             }
         }
+        private int _floorsTraveled = 0;
+        public int FloorsTraveled
+        {
+            get { return _floorsTraveled; }
+            set { _floorsTraveled = value; OnPropertyChanged(nameof(FloorsTraveled)); }
+        }
+        private void TravelTo(int floor)
+        {
+            if (IsReadyToMove())
+            {
+                FloorsTraveled += Math.Abs(floor - CurrentFloor);
+                CurrentFloor = floor;
+                Message = "";
+            }
+            if(FloorsTraveled >= 20)
+            {
+                IsServiceMode = true;
+                Message = "Maintenance required.";
+            }
+        }
+        public void ResetService()
+        {
+            IsServiceMode = false;
+            FloorsTraveled = 0;
+            
+        }
+        public RelayCommand ResetServiceCommand { get; }
+        public void GoToFloor(int floor)
+        {
+            if(IsReadyToMove()== false)
+            {
+                return;
+            }
+            if (CurrentFloor == floor)
+            {
+                Message = "The elevator is already on this floor.";
+                
+            }
+            else
+            {
+             TravelTo(floor);
+            }
 
+               
+        }
     }
 }   
 

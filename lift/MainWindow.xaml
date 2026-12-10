@@ -12,10 +12,11 @@
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
         <StackPanel Grid.Column="0">
-            <TextBlock Text="{Binding StatusText}"
+            <TextBlock Text="{Binding StatusText}"/>
             <TextBlock Text="{Binding FloorName}"/>
             <TextBlock Text="{Binding PassengerCount, StringFormat=Passengers:{0}}"/>
             <TextBlock Text="{Binding TotalWeight, StringFormat=Total Weight:{0}}" Foreground="{Binding WeightColor}"/>
+            <TextBlock Text="{Binding FloorsTraveled, StringFormat=Floors traveled:{0}}"/>
             <TextBlock Text="{Binding DoorState, StringFormat=Door:{0}}"/>
             <TextBlock Text="{Binding Message}"/>
             
@@ -28,6 +29,7 @@
             <Button Content="Passenger In" Command="{Binding PassengerInCommand}" />
             <Button Content="Passenger Out" Command="{Binding PassengerOutCommand}" />
             <CheckBox Content="Service Mode" IsChecked="{Binding IsServiceMode}" />
+            <Button Content="Reset Service" Command="{Binding ResetServiceCommand}" />
         </StackPanel>
     </Grid>
 </Window>
