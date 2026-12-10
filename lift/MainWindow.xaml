@@ -13,11 +13,15 @@
         </Grid.ColumnDefinitions>
         <StackPanel Grid.Column="0">
             <TextBlock Text="{Binding FloorName}"/>
+            <TextBlock Text="{Binding DoorState, StringFormat=Door:{0}}"/>
             <TextBlock Text="{Binding Message}"/>
+            
         </StackPanel>
         <StackPanel Grid.Column="1">
             <Button Content="Up" Command="{Binding UpCommand}" />
             <Button Content="Down" Command="{Binding DownCommand}" />
+            <Button Content="Open Door" Command="{Binding OpenDoorCommand}" />
+            <Button Content="Close Door" Command="{Binding CloseDoorCommand}" />
         </StackPanel>
     </Grid>
 </Window>
