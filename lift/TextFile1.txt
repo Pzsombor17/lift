@@ -1,0 +1,209 @@
+﻿Lift vezérlőpult
+
+Hozz létre egy új WPF projektet ElevatorPanel néven. A részek egymásra épülnek, minden osztály és
+enum külön fájlba kerül. A projektben most csak View és ViewModel van: minden adat és logika az
+ElevatorViewModel osztályban van, Model réteg nincs. Minden rész végén commitolj. Leadás: publikus
+GitHub repó, a Classroomba a git előzmények képernyőképét töltsd fel.
+I. rész: Emeletek
+
+1. feladat: A ViewModelBase osztály
+• Hozd létre a ViewModels mappát, benne a ViewModelBase.cs fájlt
+• Az osztály: public abstract class ViewModelBase : INotifyPropertyChanged, a szükséges
+using-ok: System.ComponentModel és System.Runtime.CompilerServices
+• Az osztály belsejébe ezt gépeld be a minta szerint:
+public event PropertyChangedEventHandler? PropertyChanged;
+protected void OnPropertyChanged([CallerMemberName] string? propertyName = null)
+{
+PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+}
+
+
+• Paraméter nélkül hívva az OnPropertyChanged() annak a property-nek a nevét adja tovább,
+amelynek a set blokkjából hívtad. Másik property nevét nameof-fal adod át
+2. feladat: Az ElevatorViewModel váza
+
+• Készítsd el a ViewModels mappába az ElevatorViewModel.cs fájlt, benne a publikus
+ElevatorViewModel osztályt, amely a ViewModelBase-ből származik
+• Hozz létre 2 privát változót: _currentFloor (int, kezdőértéke 0) és _message (string,
+kezdőértéke üres szöveg). Hozz létre 2 publikus property-t: CurrentFloor és Message. A get blokk
+adja vissza a privát megfelelőt, a set blokk a privát változónak állítja be az értéket, majd meghívja
+az OnPropertyChanged() metódust
+• Az App.xaml-ből töröld a StartupUri beállítást. Az App.xaml.cs-be kerüljön be a using
+ElevatorPanel.ViewModels; sor, majd az App osztályban írd felül az OnStartup metódust:
+protected override void OnStartup(StartupEventArgs e). A metódus hívja meg a
+base.OnStartup(e) metódust, hozzon létre egy MainWindow ablakot, a DataContext-je legyen
+egy új ElevatorViewModel, végül jelenítse meg az ablakot a Show() metódussal
+• A MainWindow.xaml-ben oszd két oszlopra a Grid-et, és tegyél mindkét oszlopba egy StackPanel-
+t. A bal oldalon jelennek meg a lift adatai, a jobb oldalon lesznek a gombok
+• Tegyél az ablak bal oldalára két TextBlock-ot egymás alá: a felső a CurrentFloor-t, az alsó a
+Message-et jelenítse meg. Az üzenet mindig legalul marad, a későbbi szövegek fölé kerülnek
+
+3. feladat: Fel és le
+
+• Készíts az ElevatorViewModel osztályban egy publikus void MoveUp() metódust: ha a
+CurrentFloor kisebb 5-nél, nőjön 1-gyel, és a Message legyen üres szöveg. Különben a Message
+legyen „This is the top floor.”
+
+• Hozd létre a publikus void MoveDown() metódust: ha a CurrentFloor nagyobb 0-nál, csökkenjen
+1-gyel, és a Message legyen üres szöveg. Különben a Message legyen „This is the ground floor.”.
+Mindkét metódus a property-ket módosítsa, ne a privát változókat, különben a felület nem frissül
+• Telepítsd a CommunityToolkit.Mvvm NuGet csomagot (a szükséges using:
+CommunityToolkit.Mvvm.Input). Hozz létre 2 publikus, csak get blokkos RelayCommand property-
+
+t: UpCommand és DownCommand. Készíts publikus konstruktort, amely létrehozza őket: az UpCommand
+a MoveUp(), a DownCommand a MoveDown() metódust hívja
+• Tegyél az ablak jobb oldalára két gombot egymás alá: az „Up” gombot kösd az UpCommand-hoz, a
+„Down” gombot a DownCommand-hoz
+
+4. feladat: Az emelet neve
+
+• Hozz létre az ElevatorViewModel osztályban egy publikus string property-t FloorName néven,
+privát változó nélkül, csak get blokkal. A 0. emeleten „Ground floor”, az 5. emeleten „Top floor”, a
+többin az emelet számával „Floor 1”, „Floor 2” alakú szöveget adjon vissza
+• Az ablak bal oldalán a CurrentFloor helyett mostantól a FloorName jelenjen meg
+• A FloorName-nek nincs set blokkja, ezért nem tud szólni a saját változásáról. Oldd meg, hogy az
+emelet neve minden emeletváltáskor frissüljön az ablakban
+A rész végén commitold a változtatásokat.
+
+II. rész: Az ajtó
+
+5. feladat: Ajtónyitás és ajtócsukás
+
+
+• Hozd létre a projekt gyökerében a DoorState.cs fájlt, benne a publikus DoorState enumot
+ezekkel az értékekkel: Open, Closed. Egy enum egy sorban is megadható, pl. public enum
+Weather { Sunny, Rainy, Windy }
+• Az ElevatorViewModel osztályban hozz létre 1 privát változót: _door (DoorState, kezdőértéke
+DoorState.Closed). Hozz létre 1 publikus property-t: Door. A get blokk adja vissza a privát
+megfelelőt, a set blokk a privát változónak állítja be az értéket, majd meghívja az
+OnPropertyChanged() metódust
+• Hozd létre a publikus void OpenDoor() és void CloseDoor() metódust: az első a Door értékét
+DoorState.Open-re, a második DoorState.Closed-ra állítja, és mindkettő üres szövegre állítja a
+Message-et
+• Hozz létre 2 új, csak get blokkos RelayCommand property-t: OpenDoorCommand és
+CloseDoorCommand. A konstruktorban hozd létre őket úgy, hogy az első az OpenDoor(), a második
+a CloseDoor() metódust hívja
+• Az ablak jobb oldalán, a „Down” gomb alá tegyél egy „Open door” és egy „Close door” gombot, és
+kösd őket a két új parancshoz
+• Az ablak bal oldalán, az emelet neve alatt jelenjen meg az ajtó állapota „Door: Closed” alakban.
+Ehhez egy új TextBlock-ot köss a Door-hoz, a „Door:” feliratot pedig StringFormat-tal add hozzá
+6. feladat: Indulás csak csukott ajtóval
+• Készíts az ElevatorViewModel osztályban egy privát bool IsReadyToMove() metódust: ha az ajtó
+nyitva van, a Message legyen „Close the door first.”, és adjon vissza false-t. Különben adjon vissza
+true-t
+• Módosítsd a MoveUp() és a MoveDown() metódust: mindkettő először az IsReadyToMove()
+metódust hívja meg, és ha az false-t ad vissza, ne csináljon semmi mást
+• Teszteld: nyitott ajtónál az „Up” gomb csak üzenetet jelenít meg, a lift nem indul el
+A rész végén commitold a változtatásokat.
+III. rész: Utasok
+
+7. feladat: Létszám és súly
+
+• Az ElevatorViewModel osztályban hozz létre 1 privát változót: _passengerCount (int,
+kezdőértéke 0). Hozz létre 1 publikus property-t: PassengerCount. A get blokk adja vissza a privát
+megfelelőt, a set blokk a privát változónak állítja be az értéket, majd meghívja az
+OnPropertyChanged() metódust
+• Hozz létre 2 publikus property-t privát változó nélkül, csak get blokkal. TotalWeight (int): az
+utasok száma szorozva 75-tel. IsOverloaded (bool): true, ha a TotalWeight nagyobb 400-nál,
+különben false
+• Az ablak bal oldalán, az ajtó állapota alatt jelenjen meg az utasok száma „Passengers: 0”, alatta
+pedig az összsúly „Weight: 0 kg” alakban. Az első TextBlock-ot a PassengerCount-hoz, a
+másodikat a TotalWeight-hez kösd, a feliratokat StringFormat-tal add hozzá
+• A PassengerCount set blokkja jelezze a TotalWeight változását is
+
+8. feladat: Be- és kiszállás
+
+• Készíts az ElevatorViewModel osztályban egy publikus void PassengerIn() metódust. Ha az ajtó
+csukva van, a Message legyen „Open the door first.”. Ha az ajtó nyitva van, de a lift túlterhelt, a
+Message legyen „The elevator is overloaded.”. Egyébként a PassengerCount nőjön 1-gyel, és a
+Message legyen üres szöveg
+• Hozd létre a publikus void PassengerOut() metódust. Ha az ajtó csukva van, a Message legyen
+„Open the door first.”. Ha az ajtó nyitva van, de nincs utas a liftben, a Message legyen „The
+elevator is empty.”. Egyébként a PassengerCount csökkenjen 1-gyel, és a Message legyen üres
+szöveg
+• Hozz létre 2 új, csak get blokkos RelayCommand property-t: PassengerInCommand és
+PassengerOutCommand. A konstruktorban hozd létre őket úgy, hogy az első a PassengerIn(), a
+második a PassengerOut() metódust hívja
+• Az ablak jobb oldalán, a „Close door” gomb alá tegyél egy „Passenger in” és egy „Passenger out”
+gombot, és kösd őket a két új parancshoz
+
+9. feladat: Túlterhelés
+
+• Bővítsd az IsReadyToMove() metódust: ha a lift túlterhelt, a Message legyen „The elevator is
+overloaded.”, és adjon vissza false-t. Ezt még az ajtó előtt vizsgálja
+• Hozz létre egy publikus string property-t WeightColor néven, privát változó nélkül, csak get
+blokkal. Túlterhelt liftnél a „Red”, különben a „Black” szöveget adja vissza
+• A súlyt mutató TextBlock Foreground értékét kösd a WeightColor-hoz, és oldd meg, hogy a szín
+is frissüljön, amikor az utasok száma változik
+• Teszteld: 6 utasnál a súly pirosra vált, és a lift csukott ajtóval sem indul el
+A rész végén commitold a változtatásokat.
+
+IV. rész: Szerviz
+
+10. feladat: Szerviz üzemmód
+
+• Az ElevatorViewModel osztályban hozz létre 1 privát változót: _isServiceMode (bool,
+kezdőértéke false). Hozz létre 1 publikus property-t: IsServiceMode. A get blokk adja vissza a
+privát megfelelőt, a set blokk a privát változónak állítja be az értéket, meghívja az
+OnPropertyChanged() metódust, majd üres szövegre állítja a Message-et
+• Az ablak jobb oldalán, a „Passenger out” gomb alá tegyél egy „Service mode” feliratú CheckBox-ot,
+és az IsChecked értékét kösd az IsServiceMode-hoz
+
+• Bővítsd az IsReadyToMove() metódust: szerviz üzemmódban a Message legyen „The elevator is
+out of service.”, és adjon vissza false-t. Ezt vizsgálja legelőször
+
+11. feladat: Állapotsor
+
+• Hozz létre az ElevatorViewModel osztályban egy publikus string property-t StatusText néven,
+privát változó nélkül, csak get blokkal. Ebben a sorrendben az első igaz eset szövegét adja vissza:
+szerviz üzemmódban „Out of service”, túlterhelt liftnél „Overloaded”, nyitott ajtónál „Door open”.
+Ha egyik sem igaz, a FloorName alapján „Ready: Floor 3” alakú szöveget adjon vissza
+• Az ablak bal oldalán legfelül, az emelet neve fölött jelenjen meg az állapotsor: egy új TextBlock,
+amely a StatusText-hez kötődik
+• Keresd meg az összes olyan, set blokkal is rendelkező property-t, amelynek a változása
+megváltoztathatja a StatusText szövegét, és a set blokkjukban jelezd a StatusText változását is
+A rész végén commitold a változtatásokat.
+
+V. rész: Számláló és karbantartás
+
+12. feladat: Emeletszámláló
+
+• Az ElevatorViewModel osztályban hozz létre 1 privát változót: _floorsTraveled (int,
+kezdőértéke 0). Hozz létre 1 publikus property-t: FloorsTraveled. A get blokk adja vissza a privát
+megfelelőt, a set blokk a privát változónak állítja be az értéket, majd meghívja az
+OnPropertyChanged() metódust
+• Az ablak bal oldalán, az összsúly alatt jelenjen meg a megtett emeletek száma „Floors traveled: 0”
+alakban. Ehhez egy új TextBlock-ot köss a FloorsTraveled-hez, a feliratot pedig StringFormat-
+tal add hozzá
+• Készíts egy privát void TravelTo(int floor) metódust. A FloorsTraveled nőjön annyival,
+ahány emeletet a lift a CurrentFloor-tól a floor-ig megtesz, pl. az 5. emeletről a 2. emeletre 3-
+mal. Ezután a CurrentFloor vegye fel a floor értékét. A Message legyen üres szöveg
+• Módosítsd a MoveUp() és a MoveDown() metódust: a CurrentFloor és a Message módosítása
+helyett hívják meg a TravelTo() metódust a következő emelet számával. A „This is the top floor.”
+és a „This is the ground floor.” üzenet megmarad
+
+13. feladat: Karbantartás
+
+• A TravelTo() metódus végén vizsgáld meg a számlálót: ha a FloorsTraveled legalább 20, az
+IsServiceMode legyen true, majd a Message legyen „Maintenance required.”
+• Hozd létre a publikus void ResetService() metódust: a FloorsTraveled legyen 0, az
+IsServiceMode pedig false
+• Hozz létre egy új, csak get blokkos RelayCommand property-t ResetServiceCommand néven. A
+konstruktorban hozd létre úgy, hogy a ResetService() metódust hívja
+• Az ablak jobb oldalán, a „Service mode” jelölőnégyzet alá tegyél egy „Reset service” gombot, és
+kösd a ResetServiceCommand-hoz
+• Teszteld: 20 megtett emelet után a „Service mode” jelölőnégyzet magától bekapcsol
+
+14. feladat: Expressz gombok
+
+• Készíts az ElevatorViewModel osztályban egy publikus void GoToFloor(int floor) metódust:
+először az IsReadyToMove() metódust hívja meg, és ha az false-t ad vissza, ne csináljon semmi
+mást. Ha a lift már a megadott emeleten van, a Message legyen „The elevator is already on this
+floor.”. Egyébként hívja meg a TravelTo() metódust
+
+• Hozz létre 2 új, csak get blokkos RelayCommand property-t: GoToGroundCommand és
+GoToTopCommand. A konstruktorban lambdával hozd létre őket: az első a 0., a második az 5.
+emeletre küldi a liftet a GoToFloor() metódussal
+• Az ablak jobb oldalán, a „Reset service” gomb alá tegyél egy „Ground floor” és egy „Top floor”
+gombot. Az elsőt a GoToGroundCommand-hoz, a másodikat a GoToTopCommand-hoz kösd
+A rész végén commitold a változtatásokat.
