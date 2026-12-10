@@ -30,6 +30,8 @@
             <Button Content="Passenger Out" Command="{Binding PassengerOutCommand}" />
             <CheckBox Content="Service Mode" IsChecked="{Binding IsServiceMode}" />
             <Button Content="Reset Service" Command="{Binding ResetServiceCommand}" />
+            <Button Content="Ground Floor" Command="{Binding GoToGroundCommand}" />
+            <Button Content="Top Floor" Command="{Binding GoToTopCommand}" />
         </StackPanel>
     </Grid>
 </Window>

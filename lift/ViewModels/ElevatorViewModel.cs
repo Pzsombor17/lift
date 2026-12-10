@@ -129,6 +129,8 @@ namespace lift.ViewModels
             PassengerInCommand = new RelayCommand(PassengerIn);
             PassengerOutCommand = new RelayCommand(PassengerOut);
             ResetServiceCommand = new RelayCommand(ResetService);
+            GoToGroundCommand = new RelayCommand(() => GoToFloor(0));
+            GoToTopCommand = new RelayCommand(() => GoToFloor(5));
         }
         private bool IsReadyToMove()
         {   if (IsServiceMode)
@@ -291,9 +293,12 @@ namespace lift.ViewModels
             {
              TravelTo(floor);
             }
+           
 
                
         }
+        public RelayCommand GoToGroundCommand { get; } 
+        public RelayCommand GoToTopCommand { get; }
     }
 }   
 
