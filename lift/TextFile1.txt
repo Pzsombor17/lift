@@ -95,6 +95,7 @@ true-t
 metódust hívja meg, és ha az false-t ad vissza, ne csináljon semmi mást
 • Teszteld: nyitott ajtónál az „Up” gomb csak üzenetet jelenít meg, a lift nem indul el
 A rész végén commitold a változtatásokat.
+
 III. rész: Utasok
 
 7. feladat: Létszám és súly

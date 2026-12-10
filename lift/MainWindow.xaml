@@ -13,6 +13,8 @@
         </Grid.ColumnDefinitions>
         <StackPanel Grid.Column="0">
             <TextBlock Text="{Binding FloorName}"/>
+            <TextBlock Text="{Binding PassengerCount, StringFormat=Passengers:{0}}"/>
+            <TextBlock Text="{Binding TotalWeight, StringFormat=Total Weight:{0}}" Foreground="{Binding WeightColor}"/>
             <TextBlock Text="{Binding DoorState, StringFormat=Door:{0}}"/>
             <TextBlock Text="{Binding Message}"/>
             
@@ -22,6 +24,8 @@
             <Button Content="Down" Command="{Binding DownCommand}" />
             <Button Content="Open Door" Command="{Binding OpenDoorCommand}" />
             <Button Content="Close Door" Command="{Binding CloseDoorCommand}" />
+            <Button Content="Passenger In" Command="{Binding PassengerInCommand}" />
+            <Button Content="Passenger Out" Command="{Binding PassengerOutCommand}" />
         </StackPanel>
     </Grid>
 </Window>

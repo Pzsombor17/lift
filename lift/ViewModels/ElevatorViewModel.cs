@@ -60,7 +60,7 @@ namespace lift.ViewModels
         }
         public RelayCommand UpCommand { get; }
         public RelayCommand DownCommand { get; }
-        
+
         public string FloorName
         {
             get
@@ -94,7 +94,7 @@ namespace lift.ViewModels
                     return "Unknown Floor";
                 }
 
-            } 
+            }
         }
         private DoorState _door = DoorState.Closed;
         public DoorState DoorState
@@ -109,7 +109,7 @@ namespace lift.ViewModels
                 DoorState = DoorState.Open;
                 Message = "";
             }
-            
+
         }
         public void CloseDoor()
         {
@@ -128,22 +128,95 @@ namespace lift.ViewModels
             DownCommand = new RelayCommand(MoveDown);
             OpenDoorCommand = new RelayCommand(OpenDoor);
             CloseDoorCommand = new RelayCommand(CloseDoor);
+            PassengerInCommand = new RelayCommand(PassengerIn);
+            PassengerOutCommand = new RelayCommand(PassengerOut);
         }
         private bool IsReadyToMove()
         {
-            if (DoorState == DoorState.Open)
+            if (IsOverloaded)
             {
-                Message = "Close the door first.";
+                Message = "The Elevator is overloaded.";
                 return false;
             }
             else
             {
-                
-                return true;
+                if (DoorState == DoorState.Open)
+                {
+                    Message = "Close the door first.";
+                    return false;
+                }
+                else
+                {
+
+                    return true;
+                }
             }
-            
+
         }
-        
+        private int _passengerCount = 0;
+        public int PassengerCount
+        {
+            get { return _passengerCount; }
+            set { _passengerCount = value; OnPropertyChanged(nameof(PassengerCount));
+                OnPropertyChanged(nameof(TotalWeight));
+                OnPropertyChanged(nameof(WeightColor));
+            }
         }
+        public int TotalWeight
+        {
+            get { return PassengerCount * 75; }
+        }
+        public bool IsOverloaded
+        {
+            get
+            {
+                if (TotalWeight > 400)
+                {
+                    return true;
+                }
+                else
+                {
+                    return false;
+                }
+
+            }
+        }
+        public void PassengerIn()
+        {
+            if(DoorState == DoorState.Closed)
+            {
+                Message = "Open the door first.";
+            }
+            else if(DoorState == DoorState.Open && IsOverloaded)
+            {
+                Message = "The Elevator is overloaded.";
+            }
+            else
+            {
+                PassengerCount++;
+                Message = "";
+            }
+        }
+        public void PassengerOut()
+        {
+            if (DoorState == DoorState.Closed)
+            {
+                Message = "Open the door first.";
+            }
+            else if (DoorState == DoorState.Closed && PassengerCount == 0)
+            {   
+                Message = "The Elevator is empty.";
+            }
+            else
+            {
+                PassengerCount--;
+                Message = "";
+            }
+        }
+        public RelayCommand PassengerInCommand { get; }
+        public RelayCommand PassengerOutCommand { get; }
+        public string WeightColor { get { return IsOverloaded ? "Red" : "Black"; } }
     }
+    
+}   
 
