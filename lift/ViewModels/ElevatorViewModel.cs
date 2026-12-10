@@ -16,12 +16,12 @@ namespace lift.ViewModels
         public int CurrentFloor
         {
             get { return _currentFloor; }
-            set { _currentFloor = value; OnPropertyChanged(nameof(CurrentFloor)); OnPropertyChanged(nameof(FloorName)); }
+            set { _currentFloor = value; OnPropertyChanged(nameof(CurrentFloor)); OnPropertyChanged(nameof(FloorName)); OnPropertyChanged(nameof(StatusText)); }
         }
         public string Message
         {
             get { return _message; }
-            set { _message = value; OnPropertyChanged(nameof(Message)); }
+            set { _message = value; OnPropertyChanged(nameof(Message)); OnPropertyChanged(nameof(StatusText)); }
         }
         public void MoveUp()
         {
@@ -100,7 +100,7 @@ namespace lift.ViewModels
         public DoorState DoorState
         {
             get { return _door; }
-            set { _door = value; OnPropertyChanged(nameof(DoorState)); }
+            set { _door = value; OnPropertyChanged(nameof(DoorState));}
         }
         public void OpenDoor()
         {
@@ -132,7 +132,11 @@ namespace lift.ViewModels
             PassengerOutCommand = new RelayCommand(PassengerOut);
         }
         private bool IsReadyToMove()
-        {
+        {   if (IsServiceMode)
+            {
+                Message = "The Elevator is in service mode.";
+                return false;
+            }
             if (IsOverloaded)
             {
                 Message = "The Elevator is overloaded.";
@@ -157,9 +161,12 @@ namespace lift.ViewModels
         public int PassengerCount
         {
             get { return _passengerCount; }
-            set { _passengerCount = value; OnPropertyChanged(nameof(PassengerCount));
+            set
+            {
+                _passengerCount = value; OnPropertyChanged(nameof(PassengerCount));
                 OnPropertyChanged(nameof(TotalWeight));
                 OnPropertyChanged(nameof(WeightColor));
+
             }
         }
         public int TotalWeight
@@ -183,11 +190,11 @@ namespace lift.ViewModels
         }
         public void PassengerIn()
         {
-            if(DoorState == DoorState.Closed)
+            if (DoorState == DoorState.Closed)
             {
                 Message = "Open the door first.";
             }
-            else if(DoorState == DoorState.Open && IsOverloaded)
+            else if (DoorState == DoorState.Open && IsOverloaded)
             {
                 Message = "The Elevator is overloaded.";
             }
@@ -204,7 +211,7 @@ namespace lift.ViewModels
                 Message = "Open the door first.";
             }
             else if (DoorState == DoorState.Closed && PassengerCount == 0)
-            {   
+            {
                 Message = "The Elevator is empty.";
             }
             else
@@ -216,7 +223,34 @@ namespace lift.ViewModels
         public RelayCommand PassengerInCommand { get; }
         public RelayCommand PassengerOutCommand { get; }
         public string WeightColor { get { return IsOverloaded ? "Red" : "Black"; } }
+
+        private bool _isServiceMode = false;
+        public bool IsServiceMode
+        {
+            get { return _isServiceMode; }
+            set { _isServiceMode = value; OnPropertyChanged(nameof(IsServiceMode)); Message = ""; OnPropertyChanged(nameof(StatusText)); }
+        }
+        public string StatusText { get
+            {
+                if (IsServiceMode)
+                {
+                    return "Out of Service";
+                }
+                else if (IsOverloaded)
+                {
+                    return "Overloaded";
+                }
+                else if (DoorState == DoorState.Open)
+                {
+                    return "Door Open";
+                }
+                else
+                {
+                    return $"Ready: {FloorName}";
+                }
+            }
+        }
+
     }
-    
 }   
 
